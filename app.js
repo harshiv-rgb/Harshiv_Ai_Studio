@@ -288,38 +288,68 @@ function handleEnter(event) {
 
 }
 
-function sendMessage() {
+async function sendMessage() {
 
-    if (!currentUser) return;
+    if (!currentUser) {
+        alert("Please log in first.");
+        return;
+    }
 
     const input = document.getElementById("messageInput");
-
     const text = input.value.trim();
 
     if (!text) return;
 
-    document.getElementById("welcome").style.display = "none";
-
     const messages = document.getElementById("messages");
 
+    document.getElementById("welcome").style.display = "none";
+
     const userMessage = document.createElement("div");
-
     userMessage.className = "message user";
-
     userMessage.textContent = text;
-
     messages.appendChild(userMessage);
 
     const reply = document.createElement("div");
-
     reply.className = "message assistant";
-
-    reply.textContent =
-        "Your AI assistant is being connected. Real AI responses will be available after we connect the AI service.";
-
+    reply.textContent = "Checking your account...";
     messages.appendChild(reply);
 
     input.value = "";
+
+    document.getElementById("chatContent").scrollTop =
+        document.getElementById("chatContent").scrollHeight;
+
+    try {
+
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(
+            "https://harshiv-ai-backend.harshivnadya.workers.dev/api/me",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Authentication failed.");
+        }
+
+        reply.textContent =
+            "Firebase authentication verified successfully! Your account is connected to Harshiv AI Studio.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        reply.textContent =
+            "Connection error: " + error.message;
+
+    }
 
     document.getElementById("chatContent").scrollTop =
         document.getElementById("chatContent").scrollHeight;
