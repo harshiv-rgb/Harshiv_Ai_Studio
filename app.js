@@ -1,12 +1,195 @@
+// ======================================
+// HARSHIV AI STUDIO
+// AUTHENTICATION AND FRONTEND
+// ======================================
+
+let currentUser = null;
+let conversations = [];
+
 const pages = {
     chat: "chatPage",
     images: "imagesPage",
-    videos: "videosPage"
+    videos: "videosPage",
+    premium: "premiumPage",
+    account: "accountPage"
 };
 
-let conversations = [];
+// ======================================
+// AUTHENTICATION
+// ======================================
+
+function showSignup() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("signupForm").style.display = "block";
+    document.getElementById("authSubtitle").textContent =
+        "Create your account";
+    document.getElementById("authMessage").textContent = "";
+}
+
+function showLogin() {
+    document.getElementById("signupForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("authSubtitle").textContent =
+        "Sign in to continue";
+    document.getElementById("authMessage").textContent = "";
+}
+
+async function signupUser() {
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+
+    const message = document.getElementById("authMessage");
+
+    if (!name || !email || !password) {
+        message.textContent = "Please fill in all fields.";
+        return;
+    }
+
+    if (password.length < 6) {
+        message.textContent =
+            "Password must contain at least 6 characters.";
+        return;
+    }
+
+    try {
+        message.textContent = "Creating your account...";
+
+        const result = await auth.createUserWithEmailAndPassword(
+            email,
+            password
+        );
+
+        await result.user.updateProfile({
+            displayName: name
+        });
+
+        message.textContent = "Account created successfully!";
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function loginUser() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("authMessage");
+
+    if (!email || !password) {
+        message.textContent = "Enter your email and password.";
+        return;
+    }
+
+    try {
+        message.textContent = "Signing in...";
+
+        await auth.signInWithEmailAndPassword(email, password);
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function resetPassword() {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    const message = document.getElementById("authMessage");
+
+    if (!email) {
+        message.textContent =
+            "Enter your email address first.";
+        return;
+    }
+
+    try {
+        await auth.sendPasswordResetEmail(email);
+
+        message.textContent =
+            "Password reset email sent. Check your inbox.";
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function logoutUser() {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// ======================================
+// LOGIN STATE
+// ======================================
+
+auth.onAuthStateChanged(user => {
+
+    currentUser = user;
+
+    const authScreen = document.getElementById("authScreen");
+
+    if (user) {
+
+        authScreen.style.display = "none";
+
+        document.getElementById("planBadge").textContent =
+            "FREE PLAN";
+
+        document.getElementById("accountStatus").textContent =
+            "Signed in as: " + user.email +
+            "\nMembership: Free";
+
+        document.getElementById("sidebar").classList.remove("open");
+
+        addLogoutButton();
+
+    } else {
+
+        authScreen.style.display = "flex";
+
+        document.getElementById("planBadge").textContent =
+            "FREE PLAN";
+
+        document.getElementById("accountStatus").textContent =
+            "You are currently using the Free Plan.";
+
+    }
+});
+
+// ======================================
+// LOGOUT BUTTON
+// ======================================
+
+function addLogoutButton() {
+
+    const accountCard = document.querySelector(
+        "#accountPage .generator-card"
+    );
+
+    if (!accountCard) return;
+
+    if (document.getElementById("logoutButton")) return;
+
+    const button = document.createElement("button");
+
+    button.id = "logoutButton";
+    button.className = "generate-button";
+    button.textContent = "Sign Out";
+    button.onclick = logoutUser;
+
+    accountCard.appendChild(button);
+}
+
+// ======================================
+// NAVIGATION
+// ======================================
 
 function openPage(page) {
+
     document.querySelectorAll(".page").forEach(p => {
         p.classList.remove("active");
     });
@@ -15,10 +198,16 @@ function openPage(page) {
         b.classList.remove("active");
     });
 
-    const pageId = pages[page] || page + "Page";
+    const pageId = pages[page];
+
+    if (!pageId) return;
+
     document.getElementById(pageId).classList.add("active");
 
-    const button = document.querySelector(`[data-page="${page}"]`);
+    const button = document.querySelector(
+        `[data-page="${page}"]`
+    );
+
     if (button) button.classList.add("active");
 
     const titles = {
@@ -30,19 +219,25 @@ function openPage(page) {
     };
 
     document.getElementById("pageTitle").textContent =
-        titles[page] || "Harshiv AI Studio";
+        titles[page];
 
     document.getElementById("sidebar").classList.remove("open");
 }
 
 document.querySelectorAll(".menu-item").forEach(button => {
+
     button.addEventListener("click", () => {
+
         openPage(button.dataset.page);
+
     });
+
 });
 
 function toggleSidebar() {
+
     document.getElementById("sidebar").classList.toggle("open");
+
 }
 
 function showPremium() {
@@ -53,27 +248,52 @@ function showAccount() {
     openPage("account");
 }
 
+// ======================================
+// NEW CHAT
+// ======================================
+
 function newChat() {
+
     document.getElementById("messages").innerHTML = "";
+
     document.getElementById("welcome").style.display = "block";
+
     document.getElementById("messageInput").value = "";
+
     openPage("chat");
+
 }
 
+// ======================================
+// CHAT INPUT
+// ======================================
+
 function suggest(text) {
+
     document.getElementById("messageInput").value = text;
+
     sendMessage();
+
 }
 
 function handleEnter(event) {
+
     if (event.key === "Enter" && !event.shiftKey) {
+
         event.preventDefault();
+
         sendMessage();
+
     }
+
 }
 
 function sendMessage() {
+
+    if (!currentUser) return;
+
     const input = document.getElementById("messageInput");
+
     const text = input.value.trim();
 
     if (!text) return;
@@ -83,14 +303,19 @@ function sendMessage() {
     const messages = document.getElementById("messages");
 
     const userMessage = document.createElement("div");
+
     userMessage.className = "message user";
+
     userMessage.textContent = text;
+
     messages.appendChild(userMessage);
 
     const reply = document.createElement("div");
+
     reply.className = "message assistant";
+
     reply.textContent =
-        "AI Chat is not connected yet. We'll connect the real AI model in the next development step.";
+        "Your AI assistant is being connected. Real AI responses will be available after we connect the AI service.";
 
     messages.appendChild(reply);
 
@@ -98,22 +323,38 @@ function sendMessage() {
 
     document.getElementById("chatContent").scrollTop =
         document.getElementById("chatContent").scrollHeight;
+
 }
 
+// ======================================
+// IMAGE GENERATION PLACEHOLDER
+// ======================================
+
 function generateImage() {
+
     const prompt = document.getElementById("imagePrompt").value.trim();
 
+    if (!currentUser) return;
+
     if (!prompt) {
-        alert("Please describe the image you want.");
+        alert("Please describe your image.");
         return;
     }
 
     document.getElementById("imageResult").textContent =
-        "Image generation API will be connected in a later step.";
+        "Image generation service is being connected.";
+
 }
 
+// ======================================
+// VIDEO GENERATION PLACEHOLDER
+// ======================================
+
 function generateVideo() {
+
     const prompt = document.getElementById("videoPrompt").value.trim();
+
+    if (!currentUser) return;
 
     if (!prompt) {
         alert("Please describe your video.");
@@ -121,10 +362,19 @@ function generateVideo() {
     }
 
     document.getElementById("videoResult").textContent =
-        "Video generation API will be connected in a later step.";
+        "Video generation service is being connected.";
+
 }
 
+// ======================================
+// PREMIUM CODE PLACEHOLDER
+// ======================================
+
 function redeemCode() {
+
+    if (!currentUser) return;
+
     document.getElementById("codeMessage").textContent =
-        "Premium code verification will be connected securely in a later step.";
+        "Secure Premium code verification will be connected through our backend.";
+
 }
