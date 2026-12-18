@@ -7,6 +7,83 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- AUTHENTICATION SCREEN -->
+
+<div id="authScreen" class="auth-screen">
+
+    <div class="auth-card">
+
+        <div class="welcome-logo">H</div>
+
+        <h1>Harshiv AI Studio</h1>
+
+        <p id="authSubtitle">Sign in to continue</p>
+
+        <div id="loginForm">
+
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Email address"
+            >
+
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Password"
+            >
+
+            <button onclick="loginUser()" class="auth-button">
+                Sign In
+            </button>
+
+            <button onclick="resetPassword()" class="forgot-button">
+                Forgot Password?
+            </button>
+
+            <p>
+                Don't have an account?
+                <a href="#" onclick="showSignup()">Create Account</a>
+            </p>
+
+        </div>
+
+        <div id="signupForm" style="display:none">
+
+            <input
+                type="text"
+                id="signupName"
+                placeholder="Your name"
+            >
+
+            <input
+                type="email"
+                id="signupEmail"
+                placeholder="Email address"
+            >
+
+            <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create password"
+            >
+
+            <button onclick="signupUser()" class="auth-button">
+                Create Account
+            </button>
+
+            <p>
+                Already have an account?
+                <a href="#" onclick="showLogin()">Sign In</a>
+            </p>
+
+        </div>
+
+        <p id="authMessage"></p>
+
+    </div>
+
+</div>
 
 <div class="app">
 
