@@ -1,1 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harshiv AI Studio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="logo">H</div>
+            <span>Harshiv AI Studio</span>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">＋ New Chat</button>
+
+        <div class="menu">
+            <button class="menu-item active" data-page="chat">
+                ◇ &nbsp; AI Chat
+            </button>
+            <button class="menu-item" data-page="images">
+                ▧ &nbsp; Image Studio
+            </button>
+            <button class="menu-item" data-page="videos">
+                ▷ &nbsp; Video Studio
+            </button>
+        </div>
+
+        <div class="history">
+            <p class="section-title">RECENT CHATS</p>
+            <div id="historyList">
+                <p class="empty-history">Your conversations will appear here.</p>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="premium-button" onclick="showPremium()">
+                ✦ Get Premium
+            </button>
+            <button class="profile-button" onclick="showAccount()">
+                👤 My Account
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+            <span id="pageTitle">AI Chat</span>
+            <div class="top-actions">
+                <span class="free-badge" id="planBadge">FREE PLAN</span>
+                <button class="top-premium" onclick="showPremium()">
+                    Get Premium
+                </button>
+            </div>
+        </header>
+
+        <!-- CHAT PAGE -->
+        <section class="page active" id="chatPage">
+
+            <div class="chat-content" id="chatContent">
+
+                <div class="welcome" id="welcome">
+                    <div class="welcome-logo">H</div>
+                    <h1>What can I help you with?</h1>
+                    <p>Welcome to Harshiv AI Studio.</p>
+
+                    <div class="suggestions">
+                        <button onclick="suggest('Explain artificial intelligence simply')">
+                            ✦ Explain something
+                        </button>
+                        <button onclick="suggest('Help me write a creative story')">
+                            ✎ Write something
+                        </button>
+                        <button onclick="suggest('Help me understand science')">
+                            ◈ Learn something
+                        </button>
+                        <button onclick="suggest('Help me write JavaScript code')">
+                            </> Coding help
+                        </button>
+                    </div>
+                </div>
+
+                <div id="messages"></div>
+
+            </div>
+
+            <div class="input-area">
+                <div class="chat-input-box">
+                    <textarea
+                        id="messageInput"
+                        placeholder="Ask Harshiv AI anything..."
+                        rows="1"
+                        onkeydown="handleEnter(event)"
+                    ></textarea>
+
+                    <div class="input-tools">
+                        <div>
+                            <button title="Attach file" onclick="alert('File uploads will be added in a later step.')">＋</button>
+                            <button title="Generate image" onclick="openPage('images')">▧ Image</button>
+                        </div>
+
+                        <button class="send-button" onclick="sendMessage()">↑</button>
+                    </div>
+                </div>
+
+                <p class="disclaimer">
+                    Harshiv AI Studio can make mistakes. Check important information.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- IMAGE PAGE -->
+        <section class="page" id="imagesPage">
+            <div class="studio-container">
+                <h1>Image Studio</h1>
+                <p>Create images using artificial intelligence.</p>
+
+                <div class="generator-card">
+                    <label>Describe the image you want</label>
+
+                    <textarea
+                        id="imagePrompt"
+                        placeholder="A beautiful futuristic city at sunset..."
+                    ></textarea>
+
+                    <label>Image style</label>
+                    <select id="imageStyle">
+                        <option>Realistic</option>
+                        <option>3D Animation</option>
+                        <option>Anime</option>
+                        <option>Digital Art</option>
+                        <option>Watercolor</option>
+                    </select>
+
+                    <button class="generate-button" onclick="generateImage()">
+                        ✦ Generate Image
+                    </button>
+
+                    <div id="imageResult" class="result-area">
+                        Your generated image will appear here.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIDEO PAGE -->
+        <section class="page" id="videosPage">
+            <div class="studio-container">
+                <h1>Video Studio</h1>
+                <p>Turn your ideas into AI-generated videos.</p>
+
+                <div class="generator-card">
+                    <label>Describe your video</label>
+
+                    <textarea
+                        id="videoPrompt"
+                        placeholder="Describe the video you want to create..."
+                    ></textarea>
+
+                    <label>Video duration</label>
+                    <select id="videoDuration">
+                        <option value="10">10 seconds</option>
+                        <option value="15">15 seconds</option>
+                        <option value="30">30 seconds</option>
+                    </select>
+
+                    <button class="generate-button" onclick="generateVideo()">
+                        ▷ Generate Video
+                    </button>
+
+                    <div id="videoResult" class="result-area">
+                        Your generated video will appear here.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PREMIUM PAGE -->
+        <section class="page" id="premiumPage">
+            <div class="studio-container">
+                <div class="premium-heading">✦ PREMIUM</div>
+                <h1>Unlock More with Harshiv AI</h1>
+                <p>Get access to advanced AI features.</p>
+
+                <div class="premium-card">
+                    <h2>Harshiv AI Premium</h2>
+                    <ul>
+                        <li>✓ Advanced AI models</li>
+                        <li>✓ Higher image generation limits</li>
+                        <li>✓ Higher video generation limits</li>
+                        <li>✓ Longer video generation</li>
+                        <li>✓ Advanced AI features</li>
+                    </ul>
+
+                    <button class="generate-button" onclick="alert('Payment system will be connected in a later step.')">
+                        Get Premium
+                    </button>
+                </div>
+
+                <div class="generator-card">
+                    <h2>Have a Premium Code?</h2>
+                    <p>Enter a code shared by the administrator.</p>
+
+                    <input
+                        type="text"
+                        id="premiumCode"
+                        placeholder="Enter your Premium code"
+                    >
+
+                    <button class="generate-button" onclick="redeemCode()">
+                        Activate Premium
+                    </button>
+
+                    <p id="codeMessage"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACCOUNT PAGE -->
+        <section class="page" id="accountPage">
+            <div class="studio-container">
+                <h1>My Account</h1>
+                <p>Manage your Harshiv AI Studio account.</p>
+
+                <div class="generator-card">
+                    <h2>Account</h2>
+                    <p id="accountStatus">You are currently using the Free Plan.</p>
+                    <button class="generate-button" onclick="showPremium()">
+                        Upgrade to Premium
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
