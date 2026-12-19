@@ -360,20 +360,94 @@ async function sendMessage() {
 // IMAGE GENERATION PLACEHOLDER
 // ======================================
 
-function generateImage() {
-
+async function generateImage() {
     const prompt = document.getElementById("imagePrompt").value.trim();
+    const style = document.getElementById("imageStyle").value;
+    const resultArea = document.getElementById("imageResult");
 
-    if (!currentUser) return;
+    if (!currentUser) {
+        alert("Please log in first.");
+        return;
+    }
 
     if (!prompt) {
         alert("Please describe your image.");
         return;
     }
 
-    document.getElementById("imageResult").textContent =
-        "Image generation service is being connected.";
+    const button = document.querySelector(
+        '#imagesPage .generate-button'
+    );
 
+    button.disabled = true;
+    button.textContent = "Generating Image...";
+
+    resultArea.textContent = "Creating your image. Please wait...";
+
+    try {
+        const token = await currentUser.getIdToken();
+
+        const response = await fetch(
+            "https://harshiv-ai-backend.harshivnadya.workers.dev/api/image/generate",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    prompt: prompt + ". Artistic style: " + style
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Image generation failed.");
+        }
+
+        resultArea.replaceChildren();
+
+        const image = document.createElement("img");
+
+        image.src = data.image;
+        image.alt = "AI generated image";
+
+        image.style.maxWidth = "100%";
+        image.style.borderRadius = "12px";
+
+        resultArea.appendChild(image);
+
+        const remaining = document.createElement("p");
+
+        remaining.textContent =
+            "Images remaining today: " + data.remaining;
+
+        remaining.style.marginTop = "15px";
+
+        resultArea.appendChild(remaining);
+
+        const download = document.createElement("a");
+
+        download.href = data.image;
+        download.download = "harshiv-ai-image.jpg";
+        download.textContent = "Download Image";
+
+        download.style.display = "inline-block";
+        download.style.marginTop = "15px";
+        download.style.color = "white";
+
+        resultArea.appendChild(download);
+
+    } catch (error) {
+        resultArea.textContent = error.message;
+        console.error("Image generation error:", error);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "✦ Generate Image";
+    }
 }
 
 // ======================================
