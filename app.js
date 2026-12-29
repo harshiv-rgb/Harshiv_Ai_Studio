@@ -10,6 +10,7 @@ const pages = {
     chat: "chatPage",
     images: "imagesPage",
     videos: "videosPage",
+    admin: "adminPage",
     premium: "premiumPage",
     account: "accountPage"
 };
@@ -146,8 +147,12 @@ auth.onAuthStateChanged(user => {
         document.getElementById("sidebar").classList.remove("open");
 
         addLogoutButton();
+        checkAdminAccess();
 
     } else {
+        isAdmin = false;
+        const adminButton = document.getElementById("adminMenuItem");
+        if (adminButton) adminButton.style.display = "none";
 
         authScreen.style.display = "flex";
 
@@ -190,6 +195,11 @@ function addLogoutButton() {
 
 function openPage(page) {
 
+    if (page === "admin" && !isAdmin) {
+        alert("Administrator access required.");
+        return;
+    }
+
     document.querySelectorAll(".page").forEach(p => {
         p.classList.remove("active");
     });
@@ -214,6 +224,7 @@ function openPage(page) {
         chat: "AI Chat",
         images: "Image Studio",
         videos: "Video Studio",
+        admin: "Admin Panel",
         premium: "Get Premium",
         account: "My Account"
     };
@@ -222,6 +233,10 @@ function openPage(page) {
         titles[page];
 
     document.getElementById("sidebar").classList.remove("open");
+
+    if (page === "admin") {
+        loadAdminStats();
+    }
 }
 
 document.querySelectorAll(".menu-item").forEach(button => {
@@ -482,3 +497,90 @@ function redeemCode() {
         "Secure Premium code verification will be connected through our backend.";
 
 }
+
+
+// ======================================
+// ADMIN PANEL
+// The Worker verifies the admin UID.
+// Never place ADMIN_UID in frontend code.
+// ======================================
+
+const API_BASE = "https://harshiv-ai-backend.harshivnadya.workers.dev";
+let isAdmin = false;
+
+async function checkAdminAccess() {
+    const adminButton = document.getElementById("adminMenuItem");
+    if (adminButton) adminButton.style.display = "none";
+    isAdmin = false;
+
+    if (!currentUser) return;
+
+    try {
+        const token = await currentUser.getIdToken();
+        const response = await fetch(API_BASE + "/api/admin/check", {
+            method: "GET",
+            headers: { "Authorization": "Bearer " + token }
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.isAdmin === true) {
+            isAdmin = true;
+            if (adminButton) adminButton.style.display = "block";
+            const notice = document.getElementById("adminNotice");
+            if (notice) notice.textContent = "Administrator verified.";
+        }
+    } catch (error) {
+        console.error("Admin verification failed:", error);
+    }
+}
+
+async function loadAdminStats() {
+    const notice = document.getElementById("adminNotice");
+
+    if (!currentUser || !isAdmin) {
+        if (notice) notice.textContent = "Administrator access required.";
+        return;
+    }
+
+    const refreshButton = document.getElementById("refreshAdminStats");
+    if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.textContent = "Loading...";
+    }
+    if (notice) notice.textContent = "Loading dashboard statistics...";
+
+    try {
+        const token = await currentUser.getIdToken();
+        const response = await fetch(API_BASE + "/api/admin/stats", {
+            method: "GET",
+            headers: { "Authorization": "Bearer " + token }
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Could not load statistics.");
+        }
+
+        document.getElementById("adminUsersWithUsage").textContent =
+            Number(result.stats.usersWithImageUsage || 0).toLocaleString();
+        document.getElementById("adminTotalImages").textContent =
+            Number(result.stats.totalImages || 0).toLocaleString();
+        document.getElementById("adminImagesToday").textContent =
+            Number(result.stats.imagesToday || 0).toLocaleString();
+        document.getElementById("adminActiveToday").textContent =
+            Number(result.stats.activeImageUsersToday || 0).toLocaleString();
+        document.getElementById("adminStatsDate").textContent =
+            "Date: " + (result.date || "—") + " (India Standard Time)";
+        if (notice) notice.textContent = "Dashboard statistics loaded successfully.";
+    } catch (error) {
+        console.error("Admin statistics error:", error);
+        if (notice) notice.textContent = error.message;
+    } finally {
+        if (refreshButton) {
+            refreshButton.disabled = false;
+            refreshButton.textContent = "Refresh statistics";
+        }
+    }
+}
+
