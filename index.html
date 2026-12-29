@@ -105,6 +105,9 @@
             <button class="menu-item" data-page="videos">
                 ▷ &nbsp; Video Studio
             </button>
+            <button class="menu-item" data-page="admin" id="adminMenuItem" style="display:none">
+                ⚙ &nbsp; Admin Panel
+            </button>
         </div>
 
         <div class="history">
@@ -296,6 +299,49 @@
                     </button>
 
                     <p id="codeMessage"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN PAGE -->
+        <section class="page" id="adminPage">
+            <div class="studio-container admin-container">
+                <h1>Admin Panel</h1>
+                <p>Private dashboard. Statistics are read from the existing image-usage database.</p>
+
+                <div class="admin-notice" id="adminNotice">
+                    Admin access is being verified...
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-stat-card">
+                        <span>Users with image usage</span>
+                        <strong id="adminUsersWithUsage">—</strong>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span>Total images generated</span>
+                        <strong id="adminTotalImages">—</strong>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span>Images generated today</span>
+                        <strong id="adminImagesToday">—</strong>
+                    </div>
+                    <div class="admin-stat-card">
+                        <span>Active image users today</span>
+                        <strong id="adminActiveToday">—</strong>
+                    </div>
+                </div>
+
+                <div class="generator-card admin-details">
+                    <h2>Dashboard details</h2>
+                    <p id="adminStatsDate">Date: —</p>
+                    <p class="admin-explanation">
+                        “Users with image usage” counts unique accounts recorded in the image_usage
+                        table. It is not the total number of registered Firebase accounts.
+                    </p>
+                    <button class="generate-button" id="refreshAdminStats" onclick="loadAdminStats()">
+                        Refresh statistics
+                    </button>
                 </div>
             </div>
         </section>
